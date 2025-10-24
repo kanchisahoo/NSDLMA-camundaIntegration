@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1012990792260",
+    "project_id": "nsdlma",
+    "storage_bucket": "nsdlma.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1012990792260:android:76949fe8069f20a58fe211",
+        "android_client_info": {
+          "package_name": "com.nsdlupi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaUqZ61y7i7fO4vyB-swnqkP70PZ-T5Ng"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
