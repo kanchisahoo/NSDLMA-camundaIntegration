@@ -25,8 +25,10 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { setWalletResponse } from '../redux/ScreenReducer';
-import { decryptResponse } from '../utils/HOC/EncryptionDecreyption';
+import { decryptResponse, encryptRequest } from '../utils/HOC/EncryptionDecreyption';
 import CustomModal from '../utils/Modals/CustomModal';
+import { getformSchemaApi, startProcessInstanceApi } from '../APIFolder/EndpointHandler';
+import { setActiveUserTaskKey, setGetFormSchema, setPreviousTaskKey, setStartProcessInstance } from '../redux/LoginReducer';
 const { MyNativeModule } = NativeModules;
 const images = new Array(6).fill(
     'https://images.unsplash.com/photo-1556740749-887f6717d7e4',
@@ -53,7 +55,6 @@ const Dashboard = () => {
 
     const appReducer = useSelector((state: any) => state.appReducer);
 
-    const authReducer = useSelector((state: any) => state.authReducer);
     const { width: windowWidth } = useWindowDimensions();
     const firstName =
         appReducer?.dashboardResponse?.userInfo?.userProfile?.firstName;
@@ -67,6 +68,9 @@ const Dashboard = () => {
 
     const secretKey = 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=';
     const passKey = 'bIRRDQhGwFGiRWYIb9EQllzJSm4MhbwA6Vf4E88WviP0VkmM'
+    const [startProcessInstanceKey, setStartProcessInstanceKey] = useState("")
+    const startProcessInstance = useSelector((state: any) => state.login.startProcessInstance)
+      const previousTaskKey = useSelector((state: any) => state.login.previousTaskKey)
     const onLogoutNSDL = () => {
         // setLoading(true)/;
         setIsModalVisible(false);
@@ -148,7 +152,7 @@ const Dashboard = () => {
                 if (decryptedRes) {
                     const decreptedWalletResponse = JSON.parse(decryptedRes);
                     setBalance(decreptedWalletResponse?.response?.balance);
-                    
+
                     dispatch(setWalletResponse(decreptedWalletResponse.response))
                     ToastAndroid.show("Wallet Api fetched Successfully!", ToastAndroid.SHORT);
                 } else {
@@ -170,6 +174,97 @@ const Dashboard = () => {
         walletApi(); // ✅ run on mount (or when loginToken changes)
     }, [loginToken]);
 
+    const startProcessInstanceApiCall = async () => {
+        setLoading(true)
+        if (!loginToken) {
+            Alert.alert("Error", "No auth token available. Please login first.");
+            return;
+        }
+
+        const requestBody = {
+            applicationSource: "web3.0",
+            bpmnId: "nsdlma_onboarding",
+            processVariables: {}
+        }
+        const encryptedBody = encryptRequest(JSON.stringify(requestBody), secretKey);
+        console.log(encryptedBody, "encrypted")
+        const response = await startProcessInstanceApi(
+            "https://api-stage.txninfra.com/encrStage/nsdlma/camunda/startProcessInstance",
+            {
+                RequestData: encryptedBody
+            },
+            {
+                Authorization: loginToken,
+            }
+        );
+
+        if (response.success) {
+            console.log("startProcessInstance Success:", response.data);
+            // Alert.alert("Success", "startProcessInstance called successfully!");
+            const startProcessInstanceResponse = response.data.ResponseData
+            const decreyptedStartProcessInstanceResponse: any = decryptResponse(
+                startProcessInstanceResponse,
+                secretKey,
+            );
+            const startProcessInstanceResult = JSON.parse(decreyptedStartProcessInstanceResponse);
+            setStartProcessInstanceKey(startProcessInstanceResult?.items.userTasks[0]?.userTaskKey)
+            dispatch(setPreviousTaskKey(startProcessInstanceResult?.items.userTasks[0]?.userTaskKey))
+            dispatch(setStartProcessInstance(startProcessInstanceResult.items.userTasks))
+            console.log(startProcessInstanceResult.items.userTasks, "startprocessinstance")
+            setLoading(false)
+        } else {
+            console.log("startProcessInstance Failed:", response.error);
+            Alert.alert("Error", response.error);
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        startProcessInstanceApiCall()
+    }, [])
+    const getFormApiCall = async () => {
+        setLoading(true)
+        if (!loginToken) {
+            Alert.alert("Error", "No auth token available. Please login first.");
+            return;
+        }
+
+        const requestBody = {}
+        const encryptedBody = encryptRequest(JSON.stringify(requestBody), secretKey);
+        console.log(encryptedBody, "encrypted")
+        const response = await getformSchemaApi(
+            `https://api-stage.txninfra.com/encrStage/nsdlma/camunda/getFormSchema/${previousTaskKey}`,
+            {
+                RequestData: encryptedBody
+            },
+            {
+                Authorization: loginToken
+            }
+        );
+
+        if (response.success) {
+            console.log("getformschema Success:", response.data);
+            // dispatch(set)
+            // Alert.alert("Success", "getformschema called successfully!");
+            const getFormSchemaResponse = response.data.ResponseData
+            const decreyptedGetformSchemaResponse: any = decryptResponse(
+                getFormSchemaResponse,
+                secretKey,
+            );
+            const getFormSchemaResult = JSON.parse(decreyptedGetformSchemaResponse);
+            console.log(getFormSchemaResult,"resulttt")
+            dispatch(setActiveUserTaskKey(getFormSchemaResult[0]?.userTaskKey))
+            dispatch(setGetFormSchema(getFormSchemaResult))
+            setLoading(false)
+            // navigation.navigate("Dashboard" as never)
+            navigation.navigate("MerchantOnboarding" as never)
+
+        } else {
+            console.log("getformschema Failed:", response.error);
+            Alert.alert("Error", response.error);
+            setLoading(false)
+        }
+    }
     return (
         <>
             {loading ? (
@@ -226,11 +321,11 @@ const Dashboard = () => {
                                         style={{
                                             fontWeight: '400',
                                             fontSize: 16,
-                                            color:"#111111"
+                                            color: "#111111"
                                         }}>
                                         Welcome
                                     </Text>
-                                    <Text style={{ fontSize: 20, fontWeight: '600',color:"#111111" }}>
+                                    <Text style={{ fontSize: 20, fontWeight: '600', color: "#111111" }}>
                                         {dashboardResult?.userInfo?.userProfile?.firstName} {dashboardResult?.userInfo?.userProfile?.middleName} {dashboardResult?.userInfo?.userProfile?.lastName}
                                     </Text>
                                 </View>
@@ -246,7 +341,7 @@ const Dashboard = () => {
                                     name="notifications"
                                     size={24}
                                     style={{ letterSpacing: 30, right: 7 }}
-                                color={'#111111'}
+                                    color={'#111111'}
                                 />
 
                                 <Ionicons
@@ -257,7 +352,7 @@ const Dashboard = () => {
                                 />
                             </View>
                         </View>
-               
+
                         {/* <View style={{ width: "92%", alignItems: "center", flexDirection: "row", alignSelf: "center" }}> */}
                         <View
                             style={{
@@ -366,7 +461,7 @@ const Dashboard = () => {
                                 Quick Actions
                             </Text>
                             {/* Grid layout */}
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%', }}>
+                            <TouchableOpacity style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%', }} >
                                 {
                                     [
                                         {
@@ -395,6 +490,7 @@ const Dashboard = () => {
                                                 marginRight: index % 2 === 0 ? '5%' : 0,
                                                 alignItems: 'center',
                                             }}
+                                            onPress={() => getFormApiCall()}
                                         >
                                             <Image
                                                 source={item.icon}
@@ -406,11 +502,11 @@ const Dashboard = () => {
                                     ))
                                 }
 
-                            </View>
+                            </TouchableOpacity>
                         </View>
 
 
-                        <View style={{ alignItems: "center", justifyContent: "flex-end" ,marginTop:'20%'}}>
+                        <View style={{ alignItems: "center", justifyContent: "flex-end", marginTop: '20%' }}>
                             <View style={styles.scrollContainer}>
                                 {/* Scrollable images */}
                                 <ScrollView

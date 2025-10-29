@@ -10,7 +10,9 @@ const initialState = {
     fetchFeature:[],
     startProcessInstance:[],
     getFormSchema:{},
-    completedTask:[]
+    completedTask:[],
+      activeUserTaskKey: "",
+      previousTaskKey:""
 };
 
 const LoginReducer = createSlice({
@@ -48,8 +50,13 @@ const LoginReducer = createSlice({
         },
         setCompleteTask:(state,{payload})=>{
             state.completedTask=payload
-        }
-
+        },
+         setActiveUserTaskKey: (state, { payload }) => {
+            state.activeUserTaskKey = payload || "";
+        },
+          setPreviousTaskKey: (state, { payload }) => {
+            state.previousTaskKey = payload || "";
+        },
     },
 });
 
@@ -63,7 +70,9 @@ export const {
     setGetFormSchema,
     setStartProcessInstance,
     setCompleteTask,
-    setLoginToken
+    setLoginToken,
+    setActiveUserTaskKey,
+    setPreviousTaskKey
 } = actions;
 
 export const userDetails = (state: any) => state.login.userDetails;
@@ -76,4 +85,6 @@ export const fetchFeature = (state: any) => state.login.fetchFeature;
 export const startProcessInstance = (state: any) => state.login.startProcessInstance;
 export const getFormSchema = (state: any) => state.login.getFormSchema;
 export const completedTask = (state: any) => state.login.completedTask;
+export const activeUserTaskKey = (state:any) => state.login.activeUserTaskKey;
+export const previousTaskKey = (state:any) => state.login.previousTaskKey;
 export default reducer;

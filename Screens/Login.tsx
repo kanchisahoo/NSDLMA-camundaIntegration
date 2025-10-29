@@ -49,10 +49,6 @@ const customStyles = {
 }
 
 export default function Login() {
-    const [formSchema, setFormSchema] = useState<any>(null);
-    const [formData, setFormData] = useState<Record<string, any>>({});
-    const [showDatePicker, setShowDatePicker] = useState<string | null>(null);
-    const [currentPosition, setCurrentPosition] = useState(0);
     const [loading, setLoading] = useState(false);
     const [username, setUserName] = useState('iserveu');
     const [error, setError] = useState({ number: '', password: '' });
@@ -76,11 +72,11 @@ export default function Login() {
     const authApiCall = async () => {
         setLoading(true)
         const response = await authApi(
-            "https://authorization-server-common-admin-uat-twdwtabx5q-el.a.run.app/oauth/token",
+            "https://api-services.txninfra.com/servicesStage/nsdlma/user-auth/user/login",
             {
                 grant_type: "password",
-                username: "iserveu",
-                password: "itpl4692",
+                username: "nsdlmaadmin",
+                password: "Test@2025",
             },
             
         );
@@ -227,12 +223,13 @@ export default function Login() {
 
     const handleRegister = async () => {
         try {
-            setLoading(true);
+            // setLoading(true);
             await authApiCall();                 // Step 1: Get token
-            await fetchFeatureApiCall();         // Step 2: Get feature (needs token)
-            await startProcessInstanceApiCall(); // Step 3: Start process (needs feature + token)
-            await getFormApiCall();
+            // await fetchFeatureApiCall();         // Step 2: Get feature (needs token)
+            // await startProcessInstanceApiCall(); // Step 3: Start process (needs feature + token)
+            // await getFormApiCall();
         } catch (err: any) {
+            setLoading(false)
             Alert.alert("Error", err.message || "Something went wrong");
             console.error(err);
         } finally {
@@ -306,7 +303,7 @@ export default function Login() {
                     </ScrollView>
                     <TouchableOpacity
                         style={styles.registerBtn}
-                        onPress={() => handleRegister()}
+                        onPress={() => authApiCall()}
                     >
                         <Text style={styles.registerText}>Register</Text>
                     </TouchableOpacity>

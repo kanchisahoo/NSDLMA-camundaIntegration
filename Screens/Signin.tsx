@@ -58,8 +58,8 @@ const Signin = () => {
     const [forgotModalVisible, setForgotModalVisible] = useState(false);
     const [otpModalVisible, setOtpModalVisible] = useState(false);
     const dashboardResult = useSelector((state: any) => state.screen.dashboardResponse)
-     const loginToken = useSelector((state: any) => state.login.loginToken)
-const formikRef = useRef<any>(null);
+    const loginToken = useSelector((state: any) => state.login.loginToken)
+    const formikRef = useRef<any>(null);
     const [timer, setTimer] = useState(30);
     const dispatch = useDispatch()
     const secretKey = 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU';
@@ -161,10 +161,10 @@ const formikRef = useRef<any>(null);
                 response.data.ResponseData,
                 secretKey,
             );
-
+            console.log(decryptedRes, "111")
             if (decryptedRes) {
                 setLoading(false);
-                 ToastAndroid.show("User Login Successfully!", ToastAndroid.SHORT);
+                ToastAndroid.show("User Login Successfully!", ToastAndroid.SHORT);
                 const decreptedToken = JSON.parse(decryptedRes);
                 if (remember) {
                     await AsyncStorage.setItem(
@@ -174,7 +174,7 @@ const formikRef = useRef<any>(null);
                 } else {
                     await AsyncStorage.removeItem("userCredentials");
                 }
-
+                console.log(decreptedToken?.access_token, "dddd")
                 dispatch(setLoginToken(decreptedToken?.access_token));
 
                 // ✅ pass token directly
@@ -292,7 +292,7 @@ const formikRef = useRef<any>(null);
                     ]
                 );
             } else if (Number(decryptedRes?.statusCode) === 0) {
-                 ToastAndroid.show("Otp sent successfully!", ToastAndroid.SHORT);
+                ToastAndroid.show("Otp sent successfully!", ToastAndroid.SHORT);
                 setForgotModalVisible(false);
                 setOtpModalVisible(true);
             }
@@ -335,7 +335,7 @@ const formikRef = useRef<any>(null);
 
             const resJson = JSON.parse(decryptedRes || '{}');
             if (resJson?.statusCode == 0) {
-                 ToastAndroid.show("Otp verified Successfully!", ToastAndroid.SHORT);
+                ToastAndroid.show("Otp verified Successfully!", ToastAndroid.SHORT);
                 setPasswordChangedVisible(true)
             } else {
                 Alert.alert('Error', resJson?.statusDesc || 'OTP verification failed.', [
@@ -362,18 +362,18 @@ const formikRef = useRef<any>(null);
         }
     };
     useEffect(() => {
-    const loadCredentials = async () => {
-      const saved = await AsyncStorage.getItem("userCredentials");
-      if (saved && formikRef.current) {
-        const { username, password } = JSON.parse(saved);
-        formikRef.current.setFieldValue("username", username);
-        formikRef.current.setFieldValue("password", password);
-        setRemember(true);
-      }
-    };
-    loadCredentials();
-  }, []);
- 
+        const loadCredentials = async () => {
+            const saved = await AsyncStorage.getItem("userCredentials");
+            if (saved && formikRef.current) {
+                const { username, password } = JSON.parse(saved);
+                formikRef.current.setFieldValue("username", username);
+                formikRef.current.setFieldValue("password", password);
+                setRemember(true);
+            }
+        };
+        loadCredentials();
+    }, []);
+
 
     return (
 
@@ -404,7 +404,7 @@ const formikRef = useRef<any>(null);
 
                                         {/* ✅ Formik form */}
                                         <Formik
-                                         innerRef={formikRef}
+                                            innerRef={formikRef}
                                             initialValues={{ username: '', password: '', }}
                                             validationSchema={SigninSchema}
                                             onSubmit={(values) => {
