@@ -13,6 +13,7 @@ import {
   setActiveUserTaskKey,
   setCompleteTask,
   setGetFormSchema,
+  setTaskKey,
 } from '../redux/LoginReducer';
 import {
   decryptResponse,
@@ -90,6 +91,7 @@ const BusinessInfo = () => {
       setLoading(false);
     }
   };
+
   const completeTaskApiCall = async (requestBody: any) => {
     setLoading(true);
     if (!loginToken) {
@@ -97,10 +99,11 @@ const BusinessInfo = () => {
       return;
     }
 
-    const encryptedBody = encryptRequest(
-      JSON.stringify(requestBody),
-      secretKey,
-    );
+    const reqBody = requestBody
+      ? { ...requestBody, go_next: true }
+      : { go_next: false };
+
+    const encryptedBody = encryptRequest(JSON.stringify(reqBody), secretKey);
     console.log(encryptedBody, 'encrypted');
     const response = await completeTaskApi(
       `https://api-stage.txninfra.com/encrStage/nsdlma/camunda/completeTask/${previousTaskKey}`,
@@ -125,6 +128,8 @@ const BusinessInfo = () => {
       console.log(completeTaskResult, 'resulttt');
       const completeTaskKey =
         completeTaskResult?.items?.userTasks[0]?.userTaskKey;
+
+      dispatch(setTaskKey(completeTaskKey));
       dispatch(setActiveUserTaskKey(completeTaskKey));
       dispatch(setCompleteTask(completeTaskResult));
       setLoading(false);
@@ -136,9 +141,11 @@ const BusinessInfo = () => {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     getFormApiCall();
   }, []);
+
   useFocusEffect(
     useCallback(() => {
       if (activeUserTaskKey) {

@@ -13,7 +13,7 @@ const initialState = {
   completedTask: [],
   activeUserTaskKey: '',
   previousTaskKey: '',
-  taskKeys: {},
+  taskKey: '',
 };
 
 const LoginReducer = createSlice({
@@ -58,14 +58,8 @@ const LoginReducer = createSlice({
     setPreviousTaskKey: (state, { payload }) => {
       state.previousTaskKey = payload || '';
     },
-
     setTaskKey: (state, { payload }) => {
-      const { keyName, value } = payload;
-      (state.taskKeys as any)[keyName] = value;
-    },
-
-    clearTaskKeys: state => {
-      state.taskKeys = {};
+      state.taskKey = payload || '';
     },
   },
 });
@@ -84,7 +78,6 @@ export const {
   setActiveUserTaskKey,
   setPreviousTaskKey,
   setTaskKey,
-  clearTaskKeys,
 } = actions;
 
 export const userDetails = (state: any) => state.login.userDetails;
@@ -100,5 +93,5 @@ export const getFormSchema = (state: any) => state.login.getFormSchema;
 export const completedTask = (state: any) => state.login.completedTask;
 export const activeUserTaskKey = (state: any) => state.login.activeUserTaskKey;
 export const previousTaskKey = (state: any) => state.login.previousTaskKey;
-export const taskKeys = (state: any) => state.login.taskKeys;
+export const taskKey = (state: any) => state.login.taskKey;
 export default reducer;
