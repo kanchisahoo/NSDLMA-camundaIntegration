@@ -88,7 +88,6 @@ const BusinessTypeScreen: React.FC<BusinessTypeScreenProps> = ({ navigation }) =
             Alert.alert("Error", "No auth token available. Please login first.");
             return;
         }
-
         const requestBody = {}
         const encryptedBody = encryptRequest(JSON.stringify(requestBody), secretKey);
         console.log(encryptedBody, "encrypted")

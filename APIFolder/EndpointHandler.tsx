@@ -196,3 +196,34 @@ export const completeTaskApi = async (
         };
     }
 };
+export const pincodeFetchApi = async (
+    url: string,
+    data: Record<string, any> = {},
+    headers: Record<string, string> = {}
+) => {
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "pass_key":
+                    "bIRRDQhGwFGiRWYIb9EQllzJSm4MhbwA6Vf4E88WviP0VkmM",
+                ...headers,
+            },
+            body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            return { success: false, error: errorText || "Something went wrong!" };
+        }
+
+        const result = await response.json();
+        return { success: true, data: result };
+    } catch (error: any) {
+        return {
+            success: false,
+            error: error.message || "Unable to connect. Please check your internet.",
+        };
+    }
+};
