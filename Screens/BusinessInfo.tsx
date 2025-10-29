@@ -90,14 +90,13 @@ const BusinessInfo = () => {
       setLoading(false);
     }
   };
-  const completeTaskApiCall = async () => {
+  const completeTaskApiCall = async (requestBody: any) => {
     setLoading(true);
     if (!loginToken) {
       Alert.alert('Error', 'No auth token available. Please login first.');
       return;
     }
 
-    const requestBody = {};
     const encryptedBody = encryptRequest(
       JSON.stringify(requestBody),
       secretKey,
@@ -152,7 +151,7 @@ const BusinessInfo = () => {
   );
 
   const handleSubmit = (body: any) => {
-    console.log(body);
+    completeTaskApiCall(body);
   };
 
   return (

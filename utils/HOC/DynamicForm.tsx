@@ -14,7 +14,7 @@ import DropDown from './Dropdown';
 
 interface DynamicFormProps {
   components: any[];
-  onSubmit: (label: any) => void;
+  onSubmit: (body: any) => void;
 }
 
 const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
@@ -95,8 +95,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
     initialValues,
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
-      //   onSubmit(values);
-      console.log('Form Inputs : ', values);
+      onSubmit(values);
       resetForm();
     },
   });
@@ -162,6 +161,36 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
           </View>
         );
 
+      case 'datetime':
+        return (
+          <View key={field.id} style={styles.fieldContainer}>
+            <Text style={styles.label}>
+              {field.dateLabel}
+              {field.validate?.required && (
+                <Text style={styles.required}> *</Text>
+              )}
+            </Text>
+            <DropDown
+              placeholder={`Select ${field.dateLabel}`}
+              value={formik.values?.[field.key]}
+              items={Array.from(
+                { length: new Date().getFullYear() - 1900 + 1 },
+                (_, i) => {
+                  const year = 1900 + i;
+                  return { label: year.toString(), value: year.toString() };
+                },
+              )}
+              onChange={value => formik.setFieldValue(field.key, value)}
+            />
+            {formik.touched?.[field.key] && formik.errors?.[field.key] ? (
+              <Text style={{ color: 'red' }}>
+                {String(formik.errors[field.key])}
+              </Text>
+            ) : (
+              ''
+            )}
+          </View>
+        );
       case 'button':
         return (
           <TouchableOpacity
