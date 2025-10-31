@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -6,15 +7,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import React, { useCallback, useEffect, useState } from 'react';
-import StepIndicatorContainer from '../utils/HOC/StepIndicatorContainer';
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  setActiveUserTaskKey,
-  setCompleteTask,
-  setGetFormSchema,
-  setTaskKey,
-} from '../redux/LoginReducer';
 import {
   decryptResponse,
   encryptRequest,
@@ -23,42 +15,33 @@ import {
   completeTaskApi,
   getformSchemaApi,
 } from '../APIFolder/EndpointHandler';
+import StepIndicatorContainer from '../utils/HOC/StepIndicatorContainer';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCompleteTask, setTaskKey } from '../redux/LoginReducer';
 import DynamicForm from '../utils/HOC/DynamicForm';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 
 const BusinessInfo = () => {
-    const [loading, setLoading] = useState(false);
-    const completedTask = useSelector((state: any) => state.login.completedTask)
-    const loginToken = useSelector((state: any) => state.login.loginToken)
-    const activeUserTaskKey = useSelector((state: any) => state.login.activeUserTaskKey);
-    const secretKey = 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=';
-    const completedTaskId = completedTask?.items?.userTasks[0]?.userTaskKey
-    const getFormSchema = useSelector((state: any) => state.login.getFormSchema)
-    console.log("completetaskui", getFormSchema?.form?.components[0]?.components)
-    const components = getFormSchema?.form?.components?.[0]?.components || [];
-    const [formData, setFormData] = useState({});
-    const dispatch = useDispatch();
-    const navigation = useNavigation()
-    const previousTaskKey = useSelector((state: any) => state.login.previousTaskKey);
+  const secretKey = 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=';
+  const dispatch = useDispatch();
+  const navigation = useNavigation();
+  const [loading, setLoading] = useState(false);
+  const [formSchema, setFormSchema] = useState<any>(null);
+  const [formComponents, setFormComponents] = useState<any>([]);
+  const loginToken = useSelector((state: any) => state.login.loginToken);
+  const taskKey = useSelector((state: any) => state.login.taskKey);
 
-    const handleChange = (key: string, value: any) => {
-        setFormData({ ...formData, [key]: value });
-    };
+  const getFormApiCall = async () => {
+    setLoading(true);
+    if (!loginToken) {
+      Alert.alert('Error', 'No auth token available. Please login first.');
+      return;
+    }
 
-    const getFormApiCall = async () => {
-        setLoading(true)
-        if (!loginToken) {
-            Alert.alert("Error", "No auth token available. Please login first.");
-            return;
-        }
-         const requestBody = {};
-    const encryptedBody = encryptRequest(
-      JSON.stringify(requestBody),
-      secretKey,
-    );
-    console.log(encryptedBody, 'encrypted');
+    const encryptedBody = encryptRequest(JSON.stringify({}), secretKey);
+
     const response = await getformSchemaApi(
-      `https://api-stage.txninfra.com/encrStage/nsdlma/camunda/getFormSchema/${activeUserTaskKey}`,
+      `https://api-stage.txninfra.com/encrStage/nsdlma/camunda/getFormSchema/${taskKey}`,
       {
         RequestData: encryptedBody,
       },
@@ -68,17 +51,16 @@ const BusinessInfo = () => {
     );
 
     if (response.success) {
-      console.log('getformschema Success:', response.data);
-      // dispatch(set)
-      // Alert.alert("Success", "getformschema called successfully!");
-      const getFormSchemaResponse = response.data.ResponseData;
       const decreyptedGetformSchemaResponse: any = decryptResponse(
-        getFormSchemaResponse,
+        response.data.ResponseData,
         secretKey,
       );
       const getFormSchemaResult = JSON.parse(decreyptedGetformSchemaResponse);
-      console.log(getFormSchemaResult, 'resulttt');
-      dispatch(setGetFormSchema(getFormSchemaResult));
+      console.log(getFormSchemaResult);
+      setFormSchema(getFormSchemaResult);
+      setFormComponents(
+        getFormSchemaResult?.form?.components?.[0]?.components || [],
+      );
       setLoading(false);
     } else {
       console.log('getformschema Failed:', response.error);
@@ -200,9 +182,9 @@ const BusinessInfo = () => {
       : { go_next: false };
 
     const encryptedBody = encryptRequest(JSON.stringify(reqBody), secretKey);
-    console.log(encryptedBody, 'encrypted');
+
     const response = await completeTaskApi(
-      `https://api-stage.txninfra.com/encrStage/nsdlma/camunda/completeTask/${previousTaskKey}`,
+      `https://api-stage.txninfra.com/encrStage/nsdlma/camunda/completeTask/${taskKey}`,
       {
         RequestData: encryptedBody,
       },
@@ -212,21 +194,16 @@ const BusinessInfo = () => {
     );
 
     if (response.success) {
-      console.log('completeTask Success:', response.data);
-      // dispatch(set)
-      // Alert.alert("Success", "getformschema called successfully!");
       const completedTaskResponse = response.data.ResponseData;
       const decreyptedCompleteTaskResponse: any = decryptResponse(
         completedTaskResponse,
         secretKey,
       );
       const completeTaskResult = JSON.parse(decreyptedCompleteTaskResponse);
-      console.log(completeTaskResult, 'resulttt');
       const completeTaskKey =
         completeTaskResult?.items?.userTasks[0]?.userTaskKey;
 
       dispatch(setTaskKey(completeTaskKey));
-      dispatch(setActiveUserTaskKey(completeTaskKey));
       dispatch(setCompleteTask(completeTaskResult));
       setLoading(false);
       // navigation.navigate("Dashboard" as never)
@@ -238,24 +215,13 @@ const BusinessInfo = () => {
     }
   };
 
+  const handleSubmit = (body: any) => {
+    completeTaskApiCall(body);
+  };
+
   useEffect(() => {
     getFormApiCall();
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (activeUserTaskKey) {
-        // 🔥 Reset to the valid (previous) key whenever this screen comes back in focus
-        //   dispatch(setActiveUserTaskKey(startInstance[0].userTaskKey));
-
-        getFormApiCall();
-      }
-    }, [activeUserTaskKey]),
-  );
-
-//   const handleSubmit = (body: any) => {
-//     completeTaskApiCall(body);
-//   };
 
   return (
     <>
@@ -271,7 +237,7 @@ const BusinessInfo = () => {
       ) : (
         <View style={styles.container}>
           <StepIndicatorContainer activeStep={1} />
-          <DynamicForm components={components} onSubmit={handleSubmit} />
+          <DynamicForm components={formComponents} onSubmit={handleSubmit} />
         </View>
       )}
     </>
