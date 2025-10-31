@@ -12,9 +12,7 @@ import Dashboard from '../Screens/Dashboard';
 import Signin from '../Screens/Signin';
 import ForgotPassword from '../Screens/ForgotPassword';
 import ProfileDetails from '../Screens/ProfileDetails';
-import BusinessTypeScreen from '../Screens/BusinessTypeScreen';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import BusinessInfo from '../Screens/BusinessInfo';
 import ProductInfo from '../Screens/ProductInfo';
 import BankInfo from '../Screens/BankInfo';
 import CreateVPA from '../Screens/CreateVPA';
@@ -88,58 +86,10 @@ const Router = () => {
             options={{ headerShown: false }}
           />
           <RootStack.Screen
-            name="MerchantOnboarding"
-            component={BusinessTypeScreen}
-            options={({ navigation }) => ({
-              headerTitle: 'Merchant Onboarding',
-              headerTitleAlign: 'center', // centers the title
-              headerTitleStyle: {
-                fontSize: 22,
-                fontWeight: '500',
-              },
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={{ paddingHorizontal: 10 }}
-                >
-                  <MaterialIcons
-                    name="keyboard-arrow-left"
-                    size={28}
-                    color="#000"
-                  />
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <RootStack.Screen
             name="SelfOnboarding"
             component={SelfOnboarding}
             options={({ navigation }) => ({
               headerTitle: 'Self Onboarding',
-              headerTitleAlign: 'center', // centers the title
-              headerTitleStyle: {
-                fontSize: 22,
-                fontWeight: '500',
-              },
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={{ paddingHorizontal: 10 }}
-                >
-                  <MaterialIcons
-                    name="keyboard-arrow-left"
-                    size={28}
-                    color="#000"
-                  />
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <RootStack.Screen
-            name="BusinessInfo"
-            component={BusinessInfo}
-            options={({ navigation }) => ({
-              headerTitle: 'Merchant Onboarding',
               headerTitleAlign: 'center', // centers the title
               headerTitleStyle: {
                 fontSize: 22,
