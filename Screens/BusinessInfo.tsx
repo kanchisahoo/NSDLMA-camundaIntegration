@@ -69,6 +69,107 @@ const BusinessInfo = () => {
     }
   };
 
+
+    // const completeTaskApiCall = async () => {
+    //     setLoading(true)
+    //     if (!loginToken) {
+    //         Alert.alert("Error", "No auth token available. Please login first.");
+    //         return;
+    //     }
+
+    //     const requestBody = {}
+    //     const encryptedBody = encryptRequest(JSON.stringify(requestBody), secretKey);
+    //     console.log(encryptedBody, "encrypted")
+    //     const response = await completeTaskApi(
+    //         `https://api-stage.txninfra.com/encrStage/nsdlma/camunda/completeTask/${previousTaskKey}`,
+    //         {
+    //             RequestData: encryptedBody
+    //         },
+    //         {
+    //             Authorization: loginToken
+    //         }
+    //     );
+
+    //     if (response.success) {
+    //         console.log("completeTask Success:", response.data);
+    //         // dispatch(set)
+    //         // Alert.alert("Success", "getformschema called successfully!");
+    //         const completedTaskResponse = response.data.ResponseData
+    //         const decreyptedCompleteTaskResponse: any = decryptResponse(
+    //             completedTaskResponse,
+    //             secretKey,
+    //         );
+    //         const completeTaskResult = JSON.parse(decreyptedCompleteTaskResponse);
+    //         console.log(completeTaskResult, "resulttt")
+    //         const completeTaskKey = completeTaskResult?.items?.userTasks[0]?.userTaskKey
+    //         dispatch(setActiveUserTaskKey(completeTaskKey));
+    //         dispatch(setCompleteTask(completeTaskResult))
+    //         setLoading(false)
+    //         // navigation.navigate("Dashboard" as never)
+    //         navigation.navigate("BusinessInfo" as never)
+
+    //     } else {
+    //         console.log("completeTask Failed:", response.error);
+    //         Alert.alert("Error", response.error);
+    //         setLoading(false)
+    //     }
+    // }
+    useEffect(() => {
+        getFormApiCall()
+    }, [])
+    useFocusEffect(
+        useCallback(() => {
+            if (activeUserTaskKey) {
+                // 🔥 Reset to the valid (previous) key whenever this screen comes back in focus
+                //   dispatch(setActiveUserTaskKey(startInstance[0].userTaskKey));
+
+                getFormApiCall()
+            }
+        }, [activeUserTaskKey])
+    );
+
+    const handleSubmit = (label: string) => {
+        if (label === "Save & Continue") {
+            console.log("Submit Data:", formData);
+            // call completeTaskApiCall here
+        } else if (label === "Back") {
+            console.log("Go Back");
+        }
+    };
+    const fetchPincode = async () => {
+        setLoading(true)
+        if (!loginToken) {
+            Alert.alert("Error", "No auth token available. Please login first.");
+            return;
+        }
+
+        const requestBody = {
+            "pin": "751024"
+        }
+
+        const response = await getformSchemaApi(
+            `https://pincodefetch.txninfra.com/api/v1/getCityStateDistrictAndroid`,
+            {
+                RequestData: requestBody
+            },
+            {
+                Authorization: loginToken
+            }
+        );
+
+        if (response.success) {
+            console.log("pincode Success:", response.data.data);
+            const getFormSchemaResponse = response.data.data
+            console.log(getFormSchemaResponse, "resulttt")
+            setLoading(false)
+
+        } else {
+            console.log("pincodeapi Failed:", response.error);
+            Alert.alert("Error", response.error);
+            setLoading(false)
+        }
+    }
+
   const completeTaskApiCall = async (requestBody: any) => {
     setLoading(true);
     if (!loginToken) {

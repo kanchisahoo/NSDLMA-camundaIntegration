@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
+import StepIndicatorContainer from '../utils/HOC/StepIndicatorContainer'
 
 const BankInfo = () => {
   return (
     <View>
-      <Text>BankInfo</Text>
+      <StepIndicatorContainer activeStep={4} />
     </View>
   )
 }
