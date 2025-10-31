@@ -6,19 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-type RootStackParamList = {
-  MerchantOnboarding: undefined;
-  BusinessInfo: undefined;
-  PersonalInfo: undefined;
-  ProductInfo: undefined;
-  BankInfo: undefined;
-  CreateVPA: undefined;
-  KYCDocument: undefined;
-  Review: undefined;
-};
 
 type StepIndicatorContainerProps = {
   activeStep: number; // 0 = BusinessType, 1 = BusinessInfo, 2 = PersonalInfo
@@ -29,11 +17,6 @@ const StepIndicatorContainer: React.FC<StepIndicatorContainerProps> = ({
   activeStep,
   stepsList,
 }) => {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
-  const steps = stepsList;
-
   return (
     <View style={styles.container}>
       <ScrollView
@@ -42,7 +25,7 @@ const StepIndicatorContainer: React.FC<StepIndicatorContainerProps> = ({
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.stepRow}>
-          {steps.map((step, index) => (
+          {stepsList.map((step, index) => (
             <View key={index} style={styles.stepItem}>
               <TouchableOpacity activeOpacity={0.7}>
                 <Text
@@ -56,7 +39,7 @@ const StepIndicatorContainer: React.FC<StepIndicatorContainerProps> = ({
                 </Text>
               </TouchableOpacity>
 
-              {index < steps.length - 1 && (
+              {index < stepsList.length - 1 && (
                 <MaterialIcons
                   name="keyboard-arrow-right"
                   size={28}
