@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -7,10 +7,13 @@ import {
   ScrollView,
   StyleSheet,
   Button,
+  Alert,
 } from 'react-native';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import DropDown from './Dropdown';
+import { useSelector } from 'react-redux';
+import { getformSchemaApi } from '../../APIFolder/EndpointHandler';
 
 interface DynamicFormProps {
   components: any[];
@@ -20,6 +23,10 @@ interface DynamicFormProps {
 const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
   const nonButtonFields = components.filter(comp => comp.type !== 'button');
   const buttons = components.filter(comp => comp.type === 'button');
+  const [loading, setLoading] = useState(false);
+  const loginToken = useSelector((state: any) => state.login.loginToken);
+  const [readOnlyFields, setReadOnlyFields] = useState<string[]>([]);
+
 
   const validationSchema = Yup.object(
     components
@@ -39,16 +46,14 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
             if (field.validate?.minLength) {
               validator = validator.min(
                 Number(field.validate.minLength),
-                `${field.label || field.key} must be at least ${
-                  field.validate.minLength
+                `${field.label || field.key} must be at least ${field.validate.minLength
                 } characters`,
               );
             }
             if (field.validate?.maxLength) {
               validator = validator.max(
                 Number(field.validate.maxLength),
-                `${field.label || field.key} must be at most ${
-                  field.validate.maxLength
+                `${field.label || field.key} must be at most ${field.validate.maxLength
                 } characters`,
               );
             }
@@ -56,7 +61,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
               validator = validator.matches(
                 new RegExp(field.validate.pattern),
                 field.validate?.patternErrorMessage ||
-                  `${field.label || field.key} is invalid`,
+                `${field.label || field.key} is invalid`,
               );
             }
             break;
@@ -101,6 +106,45 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
     },
   });
 
+  const fetchPincode = async (pin: string) => {
+    try {
+      setLoading(true);
+      if (pin.length !== 6) return;
+      if (!loginToken) {
+        Alert.alert("Error", "No auth token available. Please login first.");
+        return;
+      }
+      const requestBody = { pin: Number(pin) };
+      const response = await getformSchemaApi(
+        `https://pincodefetch.txninfra.com/api/v1/getCityStateDistrictAndroid`,
+        requestBody,
+        { Authorization: loginToken }
+      );
+      if (response.success) {
+        const data = response.data.data;
+        console.log("Pincode API Success:", data);
+
+
+        formik.setFieldValue("city", data?.data?.city);
+        formik.setFieldValue("state", data?.data?.state);
+        formik.setFieldValue("district", data?.data?.district);
+
+        // ✅ Optional: make those fields read-only
+        setReadOnlyFields(["city", "state", "district"]);
+      } else {
+        console.log("Pincode API Failed:", response.error);
+        Alert.alert("Error", response.error || "Failed to fetch pincode info.");
+      }
+    } catch (error: any) {
+      console.error("Pincode API Exception:", error);
+      Alert.alert("Error", error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+
   const renderField = (field: any) => {
     switch (field.type) {
       case 'html':
@@ -109,33 +153,36 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
             {field.content.replace(/<[^>]+>/g, '')} {/* strip HTML tags */}
           </Text>
         );
-
       case 'textfield':
         return (
           <View key={field.id} style={styles.fieldContainer}>
             <Text style={styles.label}>
               {field.label}
-              {field.validate?.required && (
-                <Text style={styles.required}> *</Text>
-              )}
+              {field.validate?.required && <Text style={styles.required}> *</Text>}
             </Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, formik.values?.[field.key]?.readOnly && { backgroundColor: '#eee', color: "#000" }]}
               placeholder={field.label}
               value={formik.values[field.key]}
-              onChange={text =>
-                formik.setFieldValue(field.key, text.nativeEvent.text)
+              // editable={!readOnlyFields.includes(field.key.toLowerCase())}
+              onChangeText={text => {
+                formik.setFieldValue(field.key, text);
+
+                // Trigger API when 6 digits entered
+                if (field.key.toLowerCase().includes("pin") && text.length === 6) {
+                  fetchPincode(text);
+                }
+              }}
+              editable={
+                !readOnlyFields.includes(field.key.toLowerCase())
               }
             />
             {formik.touched?.[field.key] && formik.errors?.[field.key] ? (
-              <Text style={{ color: 'red' }}>
-                {String(formik.errors[field.key])}
-              </Text>
-            ) : (
-              ''
-            )}
+              <Text style={{ color: 'red' }}>{String(formik.errors[field.key])}</Text>
+            ) : null}
           </View>
         );
+
 
       case 'select':
         return (

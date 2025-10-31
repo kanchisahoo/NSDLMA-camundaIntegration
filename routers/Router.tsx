@@ -2,23 +2,17 @@ import { HeaderBackButton } from '@react-navigation/elements';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
-import { Platform, TouchableOpacity } from 'react-native';
+import { TouchableOpacity } from 'react-native';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useDispatch } from 'react-redux';
 import { persistStore } from 'redux-persist';
 import { store } from '../redux/store';
-import SplashScreen from '../Screens/SplashScreen';
-import Login from '../Screens/Login';
 import Dashboard from '../Screens/Dashboard';
-import Signin from '../Screens/Signin';
 import ForgotPassword from '../Screens/ForgotPassword';
 import ProfileDetails from '../Screens/ProfileDetails';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import ProductInfo from '../Screens/ProductInfo';
-import BankInfo from '../Screens/BankInfo';
-import CreateVPA from '../Screens/CreateVPA';
-import KYCDocument from '../Screens/KYCDocument';
-import PersonalInfo from '../Screens/PersonalInfo';
 import SelfOnboarding from '../Screens/SelfOnboarding';
+import Signin from '../Screens/Signin';
+import SplashScreen from '../Screens/SplashScreen';
 
 const Router = () => {
   const dispatch = useDispatch();
@@ -109,126 +103,7 @@ const Router = () => {
               ),
             })}
           />
-          <RootStack.Screen
-            name="ProductInfo"
-            component={ProductInfo}
-            options={({ navigation }) => ({
-              headerTitle: 'Merchant Onboarding',
-              headerTitleAlign: 'center', // centers the title
-              headerTitleStyle: {
-                fontSize: 22,
-                fontWeight: '500',
-              },
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={{ paddingHorizontal: 10 }}
-                >
-                  <MaterialIcons
-                    name="keyboard-arrow-left"
-                    size={28}
-                    color="#000"
-                  />
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <RootStack.Screen
-            name="BankInfo"
-            component={BankInfo}
-            options={({ navigation }) => ({
-              headerTitle: 'Merchant Onboarding',
-              headerTitleAlign: 'center', // centers the title
-              headerTitleStyle: {
-                fontSize: 22,
-                fontWeight: '500',
-              },
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={{ paddingHorizontal: 10 }}
-                >
-                  <MaterialIcons
-                    name="keyboard-arrow-left"
-                    size={28}
-                    color="#000"
-                  />
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <RootStack.Screen
-            name="CreateVPA"
-            component={CreateVPA}
-            options={({ navigation }) => ({
-              headerTitle: 'Merchant Onboarding',
-              headerTitleAlign: 'center', // centers the title
-              headerTitleStyle: {
-                fontSize: 22,
-                fontWeight: '500',
-              },
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={{ paddingHorizontal: 10 }}
-                >
-                  <MaterialIcons
-                    name="keyboard-arrow-left"
-                    size={28}
-                    color="#000"
-                  />
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <RootStack.Screen
-            name="KYCDocument"
-            component={KYCDocument}
-            options={({ navigation }) => ({
-              headerTitle: 'Merchant Onboarding',
-              headerTitleAlign: 'center', // centers the title
-              headerTitleStyle: {
-                fontSize: 22,
-                fontWeight: '500',
-              },
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={{ paddingHorizontal: 10 }}
-                >
-                  <MaterialIcons
-                    name="keyboard-arrow-left"
-                    size={28}
-                    color="#000"
-                  />
-                </TouchableOpacity>
-              ),
-            })}
-          />
-          <RootStack.Screen
-            name="PersonalInfo"
-            component={PersonalInfo}
-            options={({ navigation }) => ({
-              headerTitle: 'Merchant Onboarding',
-              headerTitleAlign: 'center', // centers the title
-              headerTitleStyle: {
-                fontSize: 22,
-                fontWeight: '500',
-              },
-              headerLeft: () => (
-                <TouchableOpacity
-                  onPress={() => navigation.goBack()}
-                  style={{ paddingHorizontal: 10 }}
-                >
-                  <MaterialIcons
-                    name="keyboard-arrow-left"
-                    size={28}
-                    color="#000"
-                  />
-                </TouchableOpacity>
-              ),
-            })}
-          />
+         
         </RootStack.Navigator>
       </NavigationContainer>
     </>

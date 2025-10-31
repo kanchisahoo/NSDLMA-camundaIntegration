@@ -238,7 +238,7 @@ const SelfOnboarding = () => {
       handleGetForm();
     }
   }, [taskKey]);
-
+    
   return (
     <>
       {loading ? (
