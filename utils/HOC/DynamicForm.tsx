@@ -93,8 +93,9 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
 
   const formik = useFormik({
     initialValues,
-    validationSchema,
+    // validationSchema,
     onSubmit: async (values, { resetForm }) => {
+      console.log("Form Values: ", values);
       onSubmit(values);
       resetForm();
     },
@@ -204,6 +205,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
             onPress={() => {
               if (field.label === 'Back') {
                 formik.resetForm();
+                onSubmit(null);
               }
               if (field.label === 'Save & Continue') {
                 formik.handleSubmit();
