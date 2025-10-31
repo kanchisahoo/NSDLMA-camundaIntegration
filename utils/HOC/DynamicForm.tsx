@@ -93,7 +93,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
 
   const formik = useFormik({
     initialValues,
-    // validationSchema,
+    validationSchema,
     onSubmit: async (values, { resetForm }) => {
       console.log("Form Values: ", values);
       onSubmit(values);

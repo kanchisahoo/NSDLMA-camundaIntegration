@@ -116,8 +116,13 @@ const SelfOnboarding = () => {
       }
 
       const requestBody = reqBody
-        ? { ...reqBody, go_next: true }
-        : { go_next: false };
+        ? {
+            processVariables: {
+              [formSchema.form.components[0].path]: reqBody,
+            },
+            go_next: true,
+          }
+        : { processVariables: { go_next: false } };
 
       console.log('ReqBody : ', requestBody);
 
