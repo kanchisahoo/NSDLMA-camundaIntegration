@@ -123,8 +123,6 @@ const DynamicForm: React.FC<DynamicFormProps> = ({ components, onSubmit }) => {
       if (response.success) {
         const data = response.data.data;
         console.log("Pincode API Success:", data);
-
-
         formik.setFieldValue("city", data?.data?.city);
         formik.setFieldValue("state", data?.data?.state);
         formik.setFieldValue("district", data?.data?.district);

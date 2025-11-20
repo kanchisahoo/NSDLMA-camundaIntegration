@@ -83,7 +83,7 @@ const Router = () => {
             name="SelfOnboarding"
             component={SelfOnboarding}
             options={({ navigation }) => ({
-              headerTitle: 'Self Onboarding',
+              headerTitle: 'Merchant Onboarding',
               headerTitleAlign: 'center', // centers the title
               headerTitleStyle: {
                 fontSize: 22,
